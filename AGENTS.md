@@ -32,11 +32,12 @@ uv run fleet install && uv run fleet list
 rm -rf "$S"    # when done
 ```
 
-Those variables isolate fleet's own files only. Without them, `fleet install`, `upgrade`, `uninstall`, `kill` and `prune` change the user's real OpenCode profiles and agents. Even with them, these commands talk to the user's real OpenCode service:
+Those variables isolate fleet's own files only. Without them, `fleet install`, `upgrade` and `uninstall` change the user's real OpenCode profiles, and `kill` and `prune` act on the user's real agent registry. Even with them, these commands reach the user's real OpenCode service or Herdr:
 
-- `fleet doctor` calls the service's `/api/info` (read-only).
-- `fleet spawn` creates a real session (idle until it gets a message) or, with `--pane`, a Herdr pane.
-- `fleet ask`, `send` and `broadcast` send messages that make agents run turns, which calls a model.
+- `fleet doctor` calls the service's `/api/info`, which is read-only.
+- `fleet spawn` creates a real session that stays idle until it gets a message. With `--pane`, it splits a Herdr pane and starts the agent in it.
+- `fleet ask`, `send` and `broadcast` send messages that make agents run turns, which calls a model. `send --no-resume` queues the message without waking the session.
+- `fleet kill` deletes the session a registry entry points to, and with `--pane` closes its pane. With a scratch registry, that is still a real session if you spawned one. `fleet prune` only drops registry entries whose session or pane is dead.
 
 ## Do not
 
