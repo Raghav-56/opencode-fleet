@@ -19,7 +19,7 @@ uv run --python 3.9 --extra dev pytest     # the declared floor; CI also runs 3.
 uv build                                   # CI checks that the wheel contains templates/
 ```
 
-`tests/conftest.py` points `FLEET_STATE_DIR`, `FLEET_CONFIG_DIR` and `FLEET_OPENCODE_CONFIG_DIR` at a temporary directory for every test. Keep new tests behind that fixture.
+`tests/conftest.py` points `FLEET_STATE_DIR`, `FLEET_CONFIG_DIR` and `FLEET_OPENCODE_CONFIG_DIR` at a temporary directory for every test and unsets `FLEET_OPENCODE_BIN`, so tests that use the `stub_on_path` fixture reach the stub rather than the real `opencode`. Keep new tests behind those fixtures.
 
 ## Run a development copy without touching the real setup
 
@@ -28,10 +28,15 @@ This machine has a released `fleet` installed as a uv tool (`~/.local/bin/fleet`
 ```sh
 S=$(mktemp -d)
 export FLEET_STATE_DIR=$S/state FLEET_CONFIG_DIR=$S/config FLEET_OPENCODE_CONFIG_DIR=$S/opencode
-uv run fleet install && uv run fleet doctor && uv run fleet list
+uv run fleet install && uv run fleet list
+rm -rf "$S"    # when done
 ```
 
-Without those variables, `fleet install`, `upgrade`, `uninstall`, `kill` and `prune` change the user's real OpenCode profiles and agents. `fleet spawn`, `ask` and `send` start real OpenCode sessions that call a model.
+Those variables isolate fleet's own files only. Without them, `fleet install`, `upgrade`, `uninstall`, `kill` and `prune` change the user's real OpenCode profiles and agents. Even with them, these commands talk to the user's real OpenCode service:
+
+- `fleet doctor` calls the service's `/api/info` (read-only).
+- `fleet spawn` creates a real session (idle until it gets a message) or, with `--pane`, a Herdr pane.
+- `fleet ask`, `send` and `broadcast` send messages that make agents run turns, which calls a model.
 
 ## Do not
 

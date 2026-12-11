@@ -38,6 +38,9 @@ def isolated_env(tmp_path, monkeypatch):
     monkeypatch.setenv("FLEET_CONFIG_DIR", str(conf))
     monkeypatch.setenv("FLEET_OPENCODE_CONFIG_DIR", str(opencode_cfg))
     monkeypatch.delenv("FLEET_DEBUG", raising=False)
+    # FLEET_OPENCODE_BIN beats PATH, so an inherited value would send the
+    # suite to the real opencode instead of the stub.
+    monkeypatch.delenv("FLEET_OPENCODE_BIN", raising=False)
     return {"state": state, "config": conf, "opencode": opencode_cfg}
 
 
