@@ -36,7 +36,7 @@ Those variables isolate fleet's own files only. Without them, `fleet install`, `
 
 - `fleet doctor` calls the service's `/api/info`, which is read-only.
 - `fleet spawn` creates a real session that stays idle until it gets a message. With `--pane`, it splits a Herdr pane and starts the agent in it.
-- `fleet ask`, `send` and `broadcast` send messages that make agents run turns, which calls a model. `send --no-resume` queues the message without waking the session.
+- `fleet ask`, `send` and `broadcast` send messages that make agents run turns, which calls a model. `send --no-resume` queues the message without waking an existing session, but a pane agent that has no session id yet gets the prompt typed into its Herdr pane, which starts a turn anyway.
 - `fleet kill` deletes the session a registry entry points to, and with `--pane` closes its pane. With a scratch registry, that is still a real session if you spawned one. `fleet prune` only drops registry entries whose session or pane is dead.
 
 ## Do not
